@@ -129,4 +129,12 @@ contract VaultTest is Test {
 
         assertEq(predicted, deployed);
     }
+
+    function testTokenURI() public {
+        factory.deposit(USDC, 100e6);
+
+        string memory uri = nft.tokenURI(0);
+
+        assertTrue(bytes(uri).length > 0);
+    }
 }
