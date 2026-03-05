@@ -5,6 +5,7 @@ import "forge-std/Test.sol";
 
 import "../src/VaultFactory.sol";
 import "../src/VaultNFT.sol";
+import "../src/Vault.sol";
 
 // interface IERC20 {
 //     function transfer(address,uint) external returns(bool);
@@ -41,6 +42,21 @@ contract VaultTest is Test {
         address vault = factory.vaults(USDC);
 
         assertTrue(vault != address(0));
+    }
+
+    function testVaultDepositFunction() public {
+        factory.deposit(USDC, 100e6);
+
+        address vaultAddr = factory.vaults(USDC);
+        Vault vault = Vault(vaultAddr);
+
+        IERC20(USDC).approve(vaultAddr, 50e6);
+
+        vault.deposit(50e6);
+
+        uint256 balance = vault.balance();
+
+        assertEq(balance, 150e6);
     }
 
     function testVaultDeploysOnFirstDeposit() public {
