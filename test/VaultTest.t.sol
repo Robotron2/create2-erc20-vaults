@@ -81,4 +81,36 @@ contract VaultTest is Test {
 
         assertEq(balance, 400e6);
     }
+
+    function testNFTMintedOnDeposit() public {
+        factory.deposit(USDC, 100e6);
+
+        assertEq(nft.balanceOf(address(this)), 1);
+    }
+
+    function testNFTStoresVaultData() public {
+        factory.deposit(USDC, 100e6);
+
+        (address token, uint256 amount, address vault) = nft.data(0);
+
+        assertEq(token, USDC);
+        assertEq(amount, 100e6);
+        assertEq(vault, factory.vaults(USDC));
+    }
+
+    function testDeterministicVaultAddress() public {
+        bytes32 salt = bytes32(uint256(uint160(USDC)));
+
+        bytes memory bytecode = abi.encodePacked(type(Vault).creationCode, abi.encode(USDC));
+
+        bytes32 hash = keccak256(bytecode);
+
+        address predicted = vm.computeCreate2Address(salt, hash, address(factory));
+
+        factory.deposit(USDC, 100e6);
+
+        address deployed = factory.vaults(USDC);
+
+        assertEq(predicted, deployed);
+    }
 }
