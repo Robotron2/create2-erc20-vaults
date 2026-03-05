@@ -50,4 +50,35 @@ contract VaultTest is Test {
 
         assertTrue(vault != address(0));
     }
+
+    function testVaultReusedForSameToken() public {
+        factory.deposit(USDC, 100e6);
+        address vault1 = factory.vaults(USDC);
+
+        factory.deposit(USDC, 50e6);
+        address vault2 = factory.vaults(USDC);
+
+        assertEq(vault1, vault2);
+    }
+
+    function testVaultReceivesTokens() public {
+        factory.deposit(USDC, 200e6);
+
+        address vault = factory.vaults(USDC);
+
+        uint256 balance = IERC20(USDC).balanceOf(vault);
+
+        assertEq(balance, 200e6);
+    }
+
+    function testMultipleDepositsIncreaseBalance() public {
+        factory.deposit(USDC, 100e6);
+        factory.deposit(USDC, 300e6);
+
+        address vault = factory.vaults(USDC);
+
+        uint256 balance = IERC20(USDC).balanceOf(vault);
+
+        assertEq(balance, 400e6);
+    }
 }
