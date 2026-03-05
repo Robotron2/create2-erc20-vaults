@@ -42,4 +42,12 @@ contract VaultTest is Test {
 
         assertTrue(vault != address(0));
     }
+
+    function testVaultDeploysOnFirstDeposit() public {
+        factory.deposit(USDC, 100e6);
+
+        address vault = factory.vaults(USDC);
+
+        assertTrue(vault != address(0));
+    }
 }
