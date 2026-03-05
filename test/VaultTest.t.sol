@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "forge-std/Test.sol";
+
+import "../src/VaultFactory.sol";
+import "../src/VaultNFT.sol";
+
+// interface IERC20 {
+//     function transfer(address,uint) external returns(bool);
+//     function approve(address,uint) external returns(bool);
+// }
+
+contract VaultTest is Test {
+    address USDC = 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48;
+
+    VaultFactory factory;
+    VaultNFT nft;
+
+    address whale = 0xf584F8728B874a6a5c7A8d4d387C9aae9172D621;
+
+    function setUp() public {
+        vm.createSelectFork(vm.envString("MAINNET_RPC_URL"));
+
+        nft = new VaultNFT();
+
+        factory = new VaultFactory(address(nft));
+
+        vm.startPrank(whale);
+
+        IERC20(USDC).transfer(address(this), 1_000_000e6);
+
+        vm.stopPrank();
+
+        IERC20(USDC).approve(address(factory), type(uint256).max);
+    }
+
+    function testDeposit() public {
+        factory.deposit(USDC, 100e6);
+
+        address vault = factory.vaults(USDC);
+
+        assertTrue(vault != address(0));
+    }
+}
